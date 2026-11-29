@@ -790,8 +790,8 @@ async function route(req,res){
   }
   if(u.pathname==='/api/us/search'){
     const query=String(u.searchParams.get('q')||'').trim();
-    if(!query)return json(res,200,{results:[],source:'Yahoo Finance Search'});
-    try{return json(res,200,{results:await searchUsSymbols(query),source:'Yahoo Finance Search（非官方公開端點）',timestamp:now()});}
+    if(!query)return json(res,200,{results:[],source:'SEC EDGAR company_tickers_exchange.json'});
+    try{return json(res,200,{results:await searchUsSymbols(query),source:'SEC EDGAR company_tickers_exchange.json（僅公司／代號參考，非報價）',timestamp:now()});}
     catch(e){return json(res,502,{results:[],error:e.message,source:'unavailable',timestamp:now()});}
   }
   if(u.pathname==='/api/us/universe'){
@@ -801,7 +801,7 @@ async function route(req,res){
     }catch(e){return json(res,503,{data:[],total:0,totalUniverse:0,error:e.message,source:'SEC reference unavailable'});}
   }
   if(u.pathname==='/api/us/market'){
-    const result=await safeLoad('us-market',60*1000,loadUsMarket,e=>({market:'US',data:{},indices:[],scan:[],source:'unavailable',timestamp:now(),error:e.message,coverage:{stocks:0,universe:30,indices:0}}));
+    const result=await safeLoad('us-market',60*1000,loadUsMarket,e=>({market:'US',data:{},indices:[],scan:[],source:'unavailable',timestamp:now(),error:e.message,coverage:{stocks:0,universe:0,indices:0},status:'DATA_UNAVAILABLE'}));
     if(!result.error&&!result.stale)antColony.enqueue('US',Array.isArray(result.scan)?result.scan:[],result.timestamp||result.asOf||null);
     return json(res,result.error?503:200,result);
   }
