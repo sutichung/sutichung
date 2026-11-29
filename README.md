@@ -89,11 +89,11 @@ API Key 僅放後端環境變數；不要提交 .env、Token、券商帳密或�
 網站已加入 Supabase Auth 會員登入／註冊、會員密碼修改與管理員會員管理介面。請依照 [Supabase 會員系統設定](./docs/SUPABASE_MEMBERSHIP_SETUP.md) 設定 Render 後端環境變數；其中 `SUPABASE_SERVICE_ROLE_KEY` 必須只放在 Render，不可提交到 Git 或前端。管理員 Email 由伺服器端 `SUPABASE_ADMIN_EMAIL` 驗證。未登入的使用者不能讀取市場 API。
 
 ## 美股專區（免費資料優先）
-- `GET /api/us/market`：美股指數（S&P 500、Dow Jones、NASDAQ、VIX）、30 檔大型股／ETF 觀察清單、技術指標、規則式研究評分及美股新聞。
-- `GET /api/us/history/:symbol`：指定美股／ETF 的 2 年日 K 歷史資料，供 K 線與量化回測使用。
-- `GET /api/us/search?q=:query`：搜尋觀察清單以外的美股代號及公司名稱。
-- 美股行情與新聞使用 Yahoo Finance 非官方公開 Chart/Search 端點，無 API Key，但不屬於正式授權即時行情 API，可能延遲、限流或中斷；市場狀態不是 REGULAR、報價時間戳過期或休市時一律標示非即時。
-- 目前量化掃描僅涵蓋程式內 30 檔大型股／ETF，不等於美國所有上市股票；可用搜尋查找其他代號並載入單檔歷史資料。
+- `GET /api/us/market`：目前回傳 `DATA_UNAVAILABLE`；未配置具適當授權的交易所／SIP 行情 feed 前，不執行美股報價、技術掃描或回測。
+- `GET /api/us/history/:symbol`：未配置具適當授權的歷史行情來源前，明確回傳不可用，不使用非官方爬取資料。
+- `GET /api/us/search?q=:query`：使用 SEC EDGAR 官方公司／交易所代碼參考資料搜尋公司及代號；此資料不是報價。
+- Yahoo Finance 非官方 Chart/Search 行情與新聞端點已從正式美股報價路徑停用。SEC EDGAR 僅用於公司／代號參考，不會被當成行情。
+- 美股行情供應商完成授權與接線前，量化掃描、個股日 K 與回測均停用；SEC 搜尋只協助辨識公司與代號。
 - SEC 官方 EDGAR 公司申報文件連結可由個股頁開啟；本版本尚未自動抽取 SEC XBRL 財報與估值比率。
 - 美股回測預設券商佣金與賣出交易費用為 0，這只代表尚未填入成本，不代表實際交易免費；必須依券商、交易類型及 SEC/FINRA 費用調整。滑價亦須按標的流動性調整。
 - 美股與台股的交易時區、幣別、休市日、盤前盤後及交易制度不同；不得將台股漲跌幅限制、三大法人或集保籌碼規則直接套用於美股。
@@ -103,7 +103,7 @@ API Key 僅放後端環境變數；不要提交 .env、Token、券商帳密或�
 - 備援策略：TWSE／TPEx 官方服務優先，第二層採交易所官方核准／授權通路；美股使用交易所官方 feeds 或 CTA／UTP（後續 CT Plan）正式授權通路。未核准來源不得自動接手；無有效備援時標示 DATA_UNAVAILABLE。細節見規格第 13 節。
 - 正式規範：[官方行情資料來源與資料品質規格](./docs/OFFICIAL_MARKET_DATA_POLICY.md)。
 - 台股優先採 TWSE／TPEx／TAIFEX 官方資料；美股優先採 Nasdaq／NYSE 官方市場資料與 CTA／UTP SIP 授權資料。SEC／FINRA 僅依其資料集用途使用，不得冒充即時報價。
-- **重要：美股行情目前仍有非官方 Yahoo Finance 端點，尚未完成官方授權來源替換；FinMind 與 MARKET_* 自訂來源也須逐一核實來源、授權與即時性。** 台股即時 feed 尚未取得授權；目前 TWSE／TPEx OpenAPI 路徑僅提供官方日收盤資料。
+- **重要：非官方 Yahoo Finance 美股報價端點已停用。美股行情目前為 DATA_UNAVAILABLE，等待取得並接通正式授權的 Nasdaq／NYSE 或 CTA/UTP SIP feed。** FinMind 與 MARKET_* 自訂來源仍須逐一核實來源、授權與即時性。台股即時 feed 尚未取得授權；目前 TWSE／TPEx OpenAPI 路徑僅提供官方日收盤資料。
 - 此次提交完成的是工程規格文件，不代表已取得交易所即時行情授權或已完成程式接線。驗收清單未通過前，不得將來源標記為正式官方即時行情。
 
 ## Crypto market microstructure (2026-11-18)
