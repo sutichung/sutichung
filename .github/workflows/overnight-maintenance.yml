@@ -5,7 +5,8 @@ on:
     paths:
       - '.github/workflows/overnight-maintenance.yml'
   schedule:
-    - cron: "0 16,18,20,22 * * *" # 00:00, 02:00, 04:00, 06:00 Asia/Taipei
+    - cron: "7 0,2,4,5 * * *"
+      timezone: "Asia/Taipei" # 00:07, 02:07, 04:07, 05:07; keep the full run inside the 00:00-06:00 window
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +14,32 @@ concurrency:
   group: taiwan-stock-hunter-overnight-maintenance
   cancel-in-progress: false
 jobs:
+  maintenance-window:
+    runs-on: ubuntu-latest
+    outputs:
+      allowed: \${{ steps.guard.outputs.allowed }}
+    steps:
+      - name: Enforce Asia/Taipei 00:00-06:00 window for scheduled runs
+        id: guard
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          local_time="$(TZ=Asia/Taipei date +%H%M%S)"
+          local_time_num=$((10#$local_time))
+          echo "Taipei local time: $local_time"
+          if (( local_time_num <= 60000 )); then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            echo "Outside 00:00-06:00; scheduled maintenance jobs will be skipped."
+          fi
+
   verify-and-audit:
+    needs: maintenance-window
+    if: \${{ github.event_name != 'schedule' || needs.maintenance-window.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -58,13 +84,15 @@ jobs:
         run: |
           {
             echo "## Taiwan Stock Hunter overnight maintenance"
-            echo "- Taiwan schedule: 00:00 / 02:00 / 04:00 / 06:00"
+            echo "- Taiwan schedule: 00:07 / 02:07 / 04:07 / 05:07"
             echo "- Dashboard build, backend tests, dependency audit, deployed health check"
             echo "- Commit: $GITHUB_SHA"
             echo "- Result: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
   verify-ant-testnet-branch:
+    needs: maintenance-window
+    if: ${{ github.event_name != 'schedule' || needs.maintenance-window.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -118,6 +146,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   verify-remote-services:
+    needs: maintenance-window
+    if: ${{ github.event_name != 'schedule' || needs.maintenance-window.outputs.allowed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
