@@ -7,11 +7,7 @@ const CandleChart = lazy(() => import('./CandleChart'));
 const LiveMarketTV = lazy(() => import('./LiveMarketTV'));
 const SignalRadar = lazy(() => import('./SignalRadar'));
 const QuantResearch = lazy(() => import('./QuantResearch'));
-const USMarket = lazy(() => import('./USMarket'));
-const CryptoMarket = lazy(() => import('./CryptoMarket'));
 const AntColony = lazy(() => import('./AntColony'));
-const GlobalFinance = lazy(() => import('./GlobalFinance'));
-const GlobalIntelligence = lazy(() => import('./GlobalIntelligence'));
 
 function DeferredSection({ children, minHeight = 180 }) {
  const [active, setActive] = useState(false);
@@ -124,20 +120,12 @@ export default function App(){
  const volumeLeaders=useMemo(()=>tickerItems.filter(x=>Number.isFinite(Number(x.volume))&&Number(x.volume)>0).sort((a,b)=>Number(b.volume)-Number(a.volume)),[tickerItems]);
  const grid={display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:8};
  return <main className="stock-app" style={{minHeight:'100vh',background:C.bg,color:C.text,padding:16,fontFamily:'Inter,system-ui,sans-serif'}}><style>{".stock-app{overflow-x:hidden}.stock-app *{box-sizing:border-box}@media(max-width:760px){.stock-app{padding:9px!important}.stock-app>header{align-items:flex-start!important;flex-direction:column!important;gap:10px!important}.stock-app>header>div:last-child{width:100%;font-size:10px!important;line-height:1.7}.stock-app>header b{font-size:18px!important}.stock-app .stock-panel{padding:11px!important;border-radius:10px!important}.stock-app [style*=\"grid-template-columns: repeat(4\"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stock-app [style*=\"grid-template-columns: repeat(3\"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stock-app [style*=\"overflow-x: auto\"]{max-width:100%;overscroll-behavior-x:contain}.stock-app button{min-height:48px}.stock-app>div[style*=\"display: grid\"]{grid-template-columns:1fr!important}.stock-app input{min-height:42px;font-size:16px!important}}@media(max-width:420px){.stock-app{padding:7px!important}.stock-app .stock-panel{padding:9px!important}}@media(max-width:360px){.stock-app{padding:5px!important}.stock-app .stock-panel{padding:8px!important}.stock-app>header b{font-size:16px!important}.stock-app button{font-size:10px!important}}@media(prefers-reduced-motion:reduce){.stock-app *{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}"}</style>
- <header id="app-top" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',borderBottom:'1px solid '+C.border,paddingBottom:14,marginBottom:14}}><div><b style={{fontSize:22}}>Taiwan Stock Hunter</b><div style={{fontSize:11,color:C.muted}}>台股・美股・加密貨幣市場研究與量化分析　BUILD {APP_VERSION}</div></div><div style={{fontSize:12,color:status.includes('未')||status.includes('中斷')?C.red:C.blue}}>{status}　API回應：{updatedAt?new Date(updatedAt).toLocaleString('zh-TW'):''}　掃描：{scanUpdatedAt?new Date(scanUpdatedAt).toLocaleTimeString('zh-TW'):'等待'} <button style={btn(C.panel2)} onClick={()=>refresh()}>立即同步</button></div></header>
+ <header id="app-top" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',borderBottom:'1px solid '+C.border,paddingBottom:14,marginBottom:14}}><div><b style={{fontSize:22}}>Taiwan Stock Hunter</b><div style={{fontSize:11,color:C.muted}}>台股市場研究與量化分析　BUILD {APP_VERSION}</div></div><div style={{fontSize:12,color:status.includes('未')||status.includes('中斷')?C.red:C.blue}}>{status}　API回應：{updatedAt?new Date(updatedAt).toLocaleString('zh-TW'):''}　掃描：{scanUpdatedAt?new Date(scanUpdatedAt).toLocaleTimeString('zh-TW'):'等待'} <button style={btn(C.panel2)} onClick={()=>refresh()}>立即同步</button></div></header>
  <nav aria-label="市場專區導覽" className="market-zone-nav" style={{position:'sticky',top:0,zIndex:50,display:'flex',gap:8,overflowX:'auto',padding:'9px 0',marginBottom:10,background:'rgba(8,13,24,.96)',backdropFilter:'blur(16px)',borderBottom:'1px solid '+C.border,scrollbarWidth:'thin'}}>
   <a href="#tw-market" style={{flex:'1 0 110px',textAlign:'center',textDecoration:'none',padding:'11px 14px',borderRadius:9,background:'#18304b',border:'1px solid #315579',color:'#bfdbfe',fontWeight:800,fontSize:13}}>🇹🇼 台股專區</a>
-  <a href="#us-market" style={{flex:'1 0 110px',textAlign:'center',textDecoration:'none',padding:'11px 14px',borderRadius:9,background:'#18372f',border:'1px solid #28634f',color:'#a7f3d0',fontWeight:800,fontSize:13}}>🇺🇸 美股專區</a>
-  <a href="#crypto-market" style={{flex:'1 0 130px',textAlign:'center',textDecoration:'none',padding:'11px 14px',borderRadius:9,background:'#382b19',border:'1px solid #745323',color:'#fde68a',fontWeight:800,fontSize:13}}>₿ 加密貨幣專區</a>
-  <a href="#global-finance" style={{flex:'1 0 140px',textAlign:'center',textDecoration:'none',padding:'11px 14px',borderRadius:9,background:'#252342',border:'1px solid #514b82',color:'#ddd6fe',fontWeight:800,fontSize:13}}>🌐 全球金融中心</a>
-  <a href="#global-intelligence" style={{flex:'1 0 160px',textAlign:'center',textDecoration:'none',padding:'11px 14px',borderRadius:9,background:'#332334',border:'1px solid #75465c',color:'#fecdd3',fontWeight:800,fontSize:13}}>🛡️ 全球情報攻防中心</a>
   <a href="#strategy-lab" style={{flex:'1 0 130px',textAlign:'center',textDecoration:'none',padding:'11px 14px',borderRadius:9,background:'#1e3440',border:'1px solid #356274',color:'#bae6fd',fontWeight:800,fontSize:13}}>🧪 策略實驗室</a>
  </nav>
  <DeferredSection minHeight={320}><AntColony/></DeferredSection>
- <DeferredSection minHeight={320}><GlobalFinance/></DeferredSection>
- <DeferredSection minHeight={320}><GlobalIntelligence/></DeferredSection>
- <DeferredSection minHeight={360}><USMarket/></DeferredSection>
- <DeferredSection minHeight={360}><CryptoMarket/></DeferredSection>
  <div id="tw-market" style={{scrollMarginTop:78,margin:'12px 0 8px',padding:'13px 14px',borderRadius:12,background:'linear-gradient(100deg,#12263c,#0d1727)',border:'1px solid #315579'}}>
   <div style={{fontSize:20,fontWeight:900,color:'#bfdbfe'}}>🇹🇼 台股交易監控中心</div>
   <div style={{fontSize:11,color:C.muted,marginTop:4}}>上市櫃全市場掃描・法人籌碼・台指期日夜盤・市場心理・AI 多空・風險劇本</div>
