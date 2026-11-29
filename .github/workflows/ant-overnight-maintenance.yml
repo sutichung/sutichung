@@ -1,8 +1,8 @@
 name: ANT overnight maintenance
 on:
   schedule:
-    - cron: "10 0-7 * * *"
-      timezone: "Asia/Taipei"
+    - cron: "10 0,2,4,5 * * *"
+      timezone: "Asia/Taipei" # 00:10, 02:10, 04:10, 05:10; no scheduled run after 06:00
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  maintenance-window:
+    runs-on: ubuntu-latest
+    outputs:
+      allowed: ${{ steps.guard.outputs.allowed }}
+    steps:
+      - name: Enforce Asia/Taipei 00:00-06:00 window for scheduled runs
+        id: guard
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          local_time="$(TZ=Asia/Taipei date +%H%M%S)"
+          local_time_num=$((10#$local_time))
+          echo "Taipei local time: $local_time"
+          if (( local_time_num <= 60000 )); then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            echo "Outside 00:00-06:00; ANT testnet maintenance will be skipped."
+          fi
+
   compile-test-and-readiness:
+    needs: maintenance-window
+    if: ${{ github.event_name != 'schedule' || needs.maintenance-window.outputs.allowed == 'true' }}
     name: Compile, test, diagnose ANT launch readiness
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -84,7 +109,7 @@ jobs:
         run: |
           {
             echo "## ANT overnight maintenance"
-            echo "- Schedule: daily 00:10–07:10 Asia/Taipei"
+            echo "- Schedule: daily 00:10 / 02:10 / 04:10 / 05:10 Asia/Taipei; delayed runs after 06:00 are skipped"
             echo "- Branch: ant-token-testnet"
             echo "- Commit: $GITHUB_SHA"
             echo "- Checks: script syntax, contract compilation, contract tests (one retry), listing readiness, production dependency audit"
