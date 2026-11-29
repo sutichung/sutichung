@@ -91,7 +91,9 @@ jobs:
             },
           };
           console.log(JSON.stringify(result, null, 2));
-          if (tw.historyPersistence && !tw.historyPersistence.persisted) console.warn('Official daily history was not persisted: ' + (tw.historyPersistence.reason || 'unknown reason'));
+          if (!tw.historyPersistence || tw.historyPersistence.persisted !== true) {
+            throw new Error('Official daily history persistence failed; verify the Supabase project URL and service-role key before treating historical analysis as available. Reason: ' + (tw.historyPersistence?.reason || 'persistence status missing'));
+          }
           if (!result.taiwan.requestOk || twCount < 1) throw new Error('No valid Taiwan official daily quotes');
           NODE
 
